@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neon Soft Glow Background</title>
+
+<style>
+:root {
+  --neon-green: #06f18b;
+}
+
+/* ===== SECTION BACKGROUND ===== */
+.soft-section {
+  position: relative;
+  background: radial-gradient(circle at 40% 30%, #032219 0%, #021710 100%);
+  color: white;
+  padding: 90px 25px;
+  overflow: hidden;
+  font-family: "Poppins", sans-serif;
+  min-height: 100vh;
+}
+
+/* ===== Animated Grid ===== */
+.soft-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridMove 1s linear infinite;
+  z-index: 0;
+}
+
+@keyframes gridMove {
+  from { background-position: 0 0; }
+  to { background-position: 60px 60px; }
+}
+
+/* ===== Green Glow Balls ===== */
+.soft-glow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, #06f18b33, transparent 70%);
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: 0;
+  animation: glowFloat 5s ease-in-out infinite alternate;
+}
+
+.soft-glow.one {
+  top: -60px;
+  left: -80px;
+}
+
+.soft-glow.two {
+  bottom: -100px;
+  right: -120px;
+  animation-delay: 3s;
+}
+
+@keyframes glowFloat {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-25px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+body {
+  margin:0;
+  height:100%;
+  overflow:hidden; /* important */
+}
+
+
+/* ===== CONTENT HOLDER (IMPORTANT) ===== */
+.soft-container {
+  position: relative;
+  z-index: 3;
+}
+</style>
+</head>
+
+<body>
+
+<section class="soft-section">
+  <div class="soft-bg-grid"></div>
+  <div class="soft-glow one"></div>
+  <div class="soft-glow two"></div>
+
+  <!-- ⭐⭐ PUT YOUR CONTENT HERE ⭐⭐ -->
+   
+
+</section>
+
+</body>
+</html>
