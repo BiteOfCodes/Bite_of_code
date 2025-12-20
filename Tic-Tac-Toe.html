@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Tic-Tac-Toe</title>
+<style>
+body {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: #0a0a0a;
+  font-family: "Poppins", sans-serif;
+  flex-direction: column;
+}
+
+#winnerMessage {
+  color: #0ff;
+  font-size: 22px;
+  text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+  margin-bottom: 10px;
+  height: 30px; /* reserve space so layout doesn't jump */
+}
+
+h1 {
+  color: #0ff;
+  margin-bottom: 20px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  grid-template-rows: repeat(3, 100px);
+  gap: 15px;
+}
+
+.cell {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid #0ff;
+  border-radius: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.5rem;
+  color: #0ff;
+  cursor: pointer;
+  transition: 0.3s;
+  user-select: none;
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.51), 0 0 20px rgb(0, 133, 133);
+}
+
+.cell:hover {
+  background: rgba(0,255,255,0.1);
+  transform: scale(1.1);
+}
+
+.status {
+  margin-top: 20px;
+  color: #0ff;
+  font-size: 20px;
+  text-shadow: 0 0 5px #0ff, 0 0 15px #0ff;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border:none;
+  border-radius:10px;
+  background:#0ff;
+  color:#000;
+  font-weight:600;
+  cursor:pointer;
+  box-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+  transition:0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+}
+.footer {
+  /* margin-top: 15px; */
+  color: #0ff;
+  font-size: 14px;
+  text-shadow: 0 0 5px #0ff, 0 0 15px #0ff;
+}
+</style>
+</head>
+<body>
+
+<div id="winnerMessage"></div>
+<h1>Neon Tic-Tac-Toe</h1>
+<div class="board" id="board">
+  <div class="cell" data-index="0"></div>
+  <div class="cell" data-index="1"></div>
+  <div class="cell" data-index="2"></div>
+  <div class="cell" data-index="3"></div>
+  <div class="cell" data-index="4"></div>
+  <div class="cell" data-index="5"></div>
+  <div class="cell" data-index="6"></div>
+  <div class="cell" data-index="7"></div>
+  <div class="cell" data-index="8"></div>
+</div>
+
+<div class="status" id="status">Player X's Turn</div>
+<button id="resetBtn">Restart Game</button>
+
+<script>
+const board = document.getElementById('board');
+const cells = document.querySelectorAll('.cell');
+const status = document.getElementById('status');
+const winnerMessage = document.getElementById('winnerMessage');
+const resetBtn = document.getElementById('resetBtn');
+
+let turn = 'X';
+let boardState = Array(9).fill(null);
+let gameOver = false;
+
+// Winning combinations
+const winCombos = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+// Handle cell click
+function handleClick(e){
+  const index = e.target.dataset.index;
+  if(boardState[index] || gameOver) return;
+
+  boardState[index] = turn;
+  e.target.textContent = turn;
+  e.target.style.color = turn === 'X' ? '#0ff' : '#ff0047';
+  e.target.style.textShadow = turn === 'X' ? '0 0 10px #0ff,0 0 20px #0ff' : '0 0 10px #ff0047,0 0 20px #ff0047';
+
+  if(checkWin(turn)){
+    winnerMessage.textContent = `Player ${turn} Wins!`;
+    gameOver = true;
+    setTimeout(resetGame, 5000);
+    return;
+  }
+
+  if(boardState.every(cell => cell)){
+    winnerMessage.textContent = "It's a Draw!";
+    gameOver = true;
+    setTimeout(resetGame, 5000);
+    return;
+  }
+
+  turn = turn === 'X' ? 'O' : 'X';
+  status.textContent = `Player ${turn}'s Turn`;
+}
+
+// Check for win
+function checkWin(player){
+  return winCombos.some(combo => {
+    return combo.every(index => boardState[index] === player);
+  });
+}
+
+// Reset game function
+function resetGame(){
+  boardState = Array(9).fill(null);
+  cells.forEach(cell => {
+    cell.textContent = '';
+    cell.style.color = '#0ff';
+    cell.style.textShadow = '0 0 10px #0ff,0 0 20px #0ff';
+  });
+  turn = 'X';
+  gameOver = false;
+  status.textContent = `Player ${turn}'s Turn`;
+  winnerMessage.textContent = '';
+}
+
+// Manual restart button
+resetBtn.addEventListener('click', resetGame);
+
+// Add event listeners
+cells.forEach(cell => cell.addEventListener('click', handleClick));
+</script>
+<footer style="margin-top:30px; text-align:center;">
+  <h6 class="footer" style="color:rgb(91, 91, 91); font-family:Poppins, sans-serif; font-weight:600;  ;">
+    Instagram: 
+    <a href="https://www.instagram.com/bite_of_codes" target="_blank" style="color:#5c5b5b; text-decoration:none; margin-left:5px;">
+      @Bite_of_code
+    </a>
+  </h6>
+</footer>
+</body>
+</html>

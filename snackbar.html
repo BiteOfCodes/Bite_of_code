@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Neon Login Toast</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#0a0a0a;
+  color:#fff;
+}
+
+/* Login Form */
+.login-form{
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  background:rgba(30,30,30,0.85);
+  padding:30px 35px;
+  border-radius:15px;
+  box-shadow:0 15px 40px rgba(0,255,255,.2);
+  backdrop-filter: blur(8px);
+}
+
+.login-form input{
+  padding:14px;
+  border-radius:8px;
+  border:1px solid #333;
+  background:rgba(50,50,50,0.7);
+  color:#fff;
+  font-size:14px;
+  outline:none;
+  transition:.3s;
+}
+.login-form input:focus{
+  border-color:#0ff;
+  box-shadow:0 0 10px #0ff6;
+}
+
+/* Login Button */
+.login-form button{
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  font-weight:600;
+  cursor:pointer;
+  background:#0ff;
+  color:#000;
+  box-shadow:0 0 20px #0ff6;
+  transition:.3s;
+}
+.login-form button:hover{
+  transform:scale(1.04);
+  box-shadow:0 0 30px #0ff9;
+}
+
+/* TOAST WRAPPER */
+.toast-container{
+  position:fixed;
+  top:25px;
+  right:25px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  z-index:99;
+}
+
+/* TOAST BOX */
+.toast{
+  min-width:300px;
+  padding:14px 18px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:600;
+  transform:translateX(120%);
+  animation:slideIn .5s forwards;
+  position:relative;
+  color:#000;
+  font-size:14px;
+}
+
+/* Toast Types */
+.toast.success{
+  background:rgb(0, 206, 100);
+  color:#000;
+  box-shadow:0 0 25px #0ff6;
+}
+.toast.error{
+  background:#ff0047;
+  color:white;
+  box-shadow:0 0 25px #ff0048e9;
+}
+
+/* Close Button */
+.toast span{
+  margin-left:auto;
+  cursor:pointer;
+  font-size:18px;
+}
+
+/* Progress Bar */
+.bar{
+  position:absolute;
+  bottom:0;
+  left:0;
+  height:4px;
+  width:100%;
+  background:#0004;
+  overflow:hidden;
+}
+.bar div{
+  height:100%;
+  width:100%;
+  animation:time 3s linear forwards;
+}
+.toast.success .bar div{background:#005d3d;}
+.toast.error .bar div{background:#7a001f;}
+
+/* Animations */
+@keyframes slideIn{
+  to{transform:translateX(0);}
+}
+@keyframes slideOut{
+  to{transform:translateX(120%);opacity:0;}
+}
+@keyframes time{
+  to{width:0%;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN FORM -->
+<div class="login-form">
+  <input type="text" id="username" placeholder="Username" />
+  <input type="password" id="password" placeholder="Password" />
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastBox"></div>
+
+<script>
+function showToast(type, message){
+  const toastBox = document.getElementById("toastBox");
+  const toast = document.createElement("div");
+  toast.classList.add("toast", type);
+
+  toast.innerHTML = `
+    ${message}
+    <span onclick="this.parentElement.remove()">✖</span>
+    <div class="bar"><div></div></div>
+  `;
+
+  toastBox.appendChild(toast);
+
+  setTimeout(()=>{
+    toast.style.animation = "slideOut .5s forwards";
+    setTimeout(()=> toast.remove(),500);
+  },3000);
+}
+
+function login(){
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  // Correct credentials
+  const correctUsername = "admin";
+  const correctPassword = "12345";
+
+  if(username === correctUsername && password === correctPassword){
+    showToast("success","✔️ Login Successful!");
+  } else {
+    showToast("error","❌ Invalid username or password.");
+  }
+
+  // Clear inputs
+  document.getElementById("username").value = "";
+  document.getElementById("password").value = "";
+}
+</script>
+<footer style="margin-top:30px; text-align:center;">
+  <h6 class="footer" style="color:rgb(91, 91, 91); font-family:Poppins, sans-serif; font-weight:600;  ;">
+    Instagram: 
+    <a href="https://www.instagram.com/bite_of_codes" target="_blank" style="color:#5c5b5b; text-decoration:none; margin-left:5px;">
+      @Bite_of_code
+    </a>
+  </h6>
+</footer>
+
+</body>
+</html>

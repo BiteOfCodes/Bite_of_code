@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra Black Animated Form</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Poppins",sans-serif;}
+
+/* BLACK BACKGROUND */
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#000;
+  background: radial-gradient(circle at top, #0f0f0f, #000 60%);
+  color:white;
+}
+
+/* CARD */
+.wrapper{
+  width:430px;
+  background:#0b0b0b;
+  padding:35px 30px;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:
+    0 0 40px rgba(255, 255, 255, 0.35),
+    inset 0 0 20px rgba(255,255,255,.03);
+  animation:cardPop .7s ease;
+}
+@keyframes cardPop{
+  from{transform:scale(.6) translateY(40px);opacity:0;}
+  to{transform:scale(1) translateY(0);opacity:1;}
+}
+
+h2{
+  text-align:center;
+  background:linear-gradient(90deg,#0038bb,#3b82f6);
+  -webkit-background-clip:text;
+  color:transparent;
+  letter-spacing:1px;
+}
+
+/* FIELD BASE */
+.field{
+  position:relative;
+  margin-top:28px;
+  animation:slideUp .5s ease forwards;
+  opacity:0;
+}
+.field:nth-child(1){animation-delay:.2s}
+.field:nth-child(2){animation-delay:.4s}
+.field:nth-child(3){animation-delay:.6s}
+.field:nth-child(4){animation-delay:.8s}
+
+@keyframes slideUp{
+  from{transform:translateY(25px);opacity:0;}
+  to{transform:translateY(0);opacity:1;}
+}
+
+/* INPUT */
+.field input{
+  width:100%;
+  padding:14px 12px;
+  border-radius:12px;
+  outline:none;
+  border:2px solid #2a2a2a;
+  background:#0f0f0f;
+  color:white;
+  transition:.35s;
+  font-size:15px;
+}
+
+/* Floating Label */
+.field label{
+  position:absolute;
+  top:14px;
+  left:14px;
+  color:#aaa;
+  transition:.3s;
+  pointer-events:none;
+}
+
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label{
+  top:-8px;
+  left:10px;
+  background:#0b0b0b;
+  padding:0 8px;
+  font-size:12px;
+}
+
+/* ERROR STATE */
+.field.error input{
+  border-color:#ef4444;
+  background:#1a0000;
+  box-shadow:0 0 12px rgba(255,0,0,.4);
+  animation:shake .25s linear;
+}
+.field.error label{color:#ff4f4f;}
+.field.error .error-msg{display:block;}
+
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  50%{transform:translateX(6px)}
+  75%{transform:translateX(-4px)}
+  100%{transform:translateX(0)}
+}
+
+/* VALID STATE */
+.field.valid input{
+  border-color:#22c55e;
+  background:#001a07;
+  box-shadow:0 0 18px rgba(0,255,120,.4);
+  animation:pulse .3s ease;
+}
+@keyframes pulse{
+  from{box-shadow:0 0 0 rgba(34,197,94,0.0)}
+  to{box-shadow:0 0 20px rgba(0,255,120,.5)}
+}
+
+.error-msg{
+  font-size:12px;
+  color:#ff4f4f;
+  margin-top:6px;
+  display:none;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  margin-top:28px;
+  padding:13px;
+  border:none;
+  border-radius:12px;
+  font-size:17px;
+  font-weight:700;
+  color:white;
+  cursor:pointer;
+  letter-spacing:.5px;
+  background:linear-gradient(135deg,#4a8cff,#000477);
+  transition:.3s;
+}
+button:hover{
+  transform:scale(1.08);
+  box-shadow:0 0 35px rgba(76, 58, 237, 0.6);
+}
+
+/* SUCCESS */
+.success{
+  text-align:center;
+  margin-top:12px;
+  font-weight:700;
+  color:#22c55e;
+  display:none;
+  animation:pop .4s ease;
+}
+@keyframes pop{
+  from{transform:scale(.6);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+<h2>Contact Form</h2>
+
+<form id="form" autocomplete="off" novalidate>
+
+  <div class="field">
+    <input type="text" id="name" placeholder=" ">
+    <label>Full Name</label>
+    <div class="error-msg">Min 3 letters (Eg: Rahul Sharma)</div>
+  </div>
+
+  <div class="field">
+    <input type="email" id="email" placeholder=" ">
+    <label>Email ID</label>
+    <div class="error-msg">Valid email (Eg: user@gmail.com)</div>
+  </div>
+
+  <div class="field">
+    <input type="tel" id="phone" placeholder=" " maxlength="10">
+    <label>Phone Number</label>
+    <div class="error-msg">Indian Number Only (Eg: 9876543210)</div>
+  </div>
+
+  <div class="field">
+    <input type="text" id="city" placeholder=" ">
+    <label>City</label>
+    <div class="error-msg">Enter city (Eg: Hyderabad)</div>
+  </div>
+
+  <button type="submit">Submit</button>
+  <p class="success" id="msg">✔ Submitted Successfully</p>
+</form>
+</div>
+
+<script>
+const inputs={
+  name:document.getElementById("name"),
+  email:document.getElementById("email"),
+  phone:document.getElementById("phone"),
+  city:document.getElementById("city")
+};
+
+function liveValidate(input,condition){
+  const field=input.parentElement;
+  if(condition){
+    field.classList.remove("error");
+    field.classList.add("valid");
+  } else {
+    field.classList.remove("valid");
+    field.classList.add("error");
+  }
+}
+
+/* NAME */
+inputs.name.addEventListener("input",()=>{
+  liveValidate(inputs.name,inputs.name.value.trim().length>=3);
+});
+
+/* EMAIL */
+inputs.email.addEventListener("input",()=>{
+  const pattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  liveValidate(inputs.email,pattern.test(inputs.email.value.trim()));
+});
+
+/* PHONE */
+inputs.phone.addEventListener("input",()=>{
+  inputs.phone.value=inputs.phone.value.replace(/[^0-9]/g,"");
+  const pattern=/^[6-9][0-9]{9}$/;
+  liveValidate(inputs.phone,pattern.test(inputs.phone.value.trim()));
+});
+
+/* CITY */
+inputs.city.addEventListener("input",()=>{
+  liveValidate(inputs.city,inputs.city.value.trim().length>=2);
+});
+
+/* SUBMIT */
+const form=document.getElementById("form");
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const valid=document.querySelectorAll(".field.valid").length===4;
+  if(valid){
+    document.getElementById("msg").style.display="block";
+    form.reset();
+    document.querySelectorAll(".field").forEach(f=>f.classList.remove("valid"));
+  }
+});
+</script>
+<footer style="margin-top:30px; text-align:center;">
+  <h6 class="footer" style="color:rgb(91, 91, 91); font-family:Poppins, sans-serif; font-weight:600;  ;">
+    Instagram: 
+    <a href="https://www.instagram.com/bite_of_codes" target="_blank" style="color:#5c5b5b; text-decoration:none; margin-left:5px;">
+      @Bite_of_code
+    </a>
+  </h6>
+</footer>
+</body>
+</html>

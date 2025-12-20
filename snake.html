@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Snake Game (Mobile Ready)</title>
+<style>
+body {
+  margin:0;
+  padding:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  height:100vh;
+  background:#0a0a0a;
+  font-family:"Poppins",sans-serif;
+}
+
+canvas {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid #0ff;
+  border-radius: 15px;
+  box-shadow: 0 0 20px #0ff6, 0 0 40px #0ff3;
+}
+
+.score {
+  color: #0ff;
+  font-size: 24px;
+  text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+  margin: 10px 0;
+}
+
+/* Mobile Controls */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, 60px);
+  grid-template-rows: repeat(2, 60px);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.button {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#0ff;
+  color:#000;
+  border-radius:10px;
+  font-weight:700;
+  font-size:20px;
+  box-shadow:0 0 10px #0ff, 0 0 20px #0ff;
+  user-select:none;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.button:active {
+  transform: scale(0.9);
+}
+.footer {
+  /* margin-top: 15px; */
+  color: #0ff;
+  font-size: 14px;
+  text-shadow: 0 0 5px #0ff, 0 0 15px #0ff;
+}
+
+/* Empty placeholder for grid */
+.controls .empty { background: transparent; box-shadow:none; cursor:default;}
+</style>
+</head>
+<body>
+
+<div class="score" id="score">Score: 0</div>
+<canvas id="gameCanvas" width="400" height="400"></canvas>
+
+<!-- Mobile Buttons -->
+<div class="controls">
+  <div class="empty"></div>
+  <div class="button" data-direction="up">↑</div>
+  <div class="empty"></div>
+  <div class="button" data-direction="left">←</div>
+  <div class="button" data-direction="down">↓</div>
+  <div class="button" data-direction="right">→</div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const grid = 20;
+let count = 0;
+let snake = { x: 160, y: 160, dx: grid, dy: 0, cells: [], maxCells: 4 };
+let apple = { x: 320, y: 320 };
+let score = 0;
+
+function getRandomInt(min, max) {
+  return Math.floor(Math.random() * (max - min)) + min;
+}
+
+function loop() {
+  requestAnimationFrame(loop);
+  if (++count < 4) return;
+  count = 0;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  snake.x += snake.dx;
+  snake.y += snake.dy;
+
+  if(snake.x < 0) snake.x = canvas.width - grid;
+  if(snake.x >= canvas.width) snake.x = 0;
+  if(snake.y < 0) snake.y = canvas.height - grid;
+  if(snake.y >= canvas.height) snake.y = 0;
+
+  snake.cells.unshift({x: snake.x, y: snake.y});
+  if(snake.cells.length > snake.maxCells) snake.cells.pop();
+
+  // Draw apple
+  ctx.fillStyle = '#ff0047';
+  ctx.shadowColor = '#ff0047';
+  ctx.shadowBlur = 15;
+  ctx.fillRect(apple.x, apple.y, grid, grid);
+  ctx.shadowBlur = 0;
+
+  // Draw snake
+  snake.cells.forEach((cell, index) => {
+    ctx.fillStyle = '#0ff';
+    ctx.shadowColor = '#0ff';
+    ctx.shadowBlur = 15;
+    ctx.fillRect(cell.x, cell.y, grid-1, grid-1);
+    ctx.shadowBlur = 0;
+
+    // Collision with apple
+    if(cell.x === apple.x && cell.y === apple.y){
+      snake.maxCells++;
+      score++;
+      document.getElementById('score').innerText = 'Score: ' + score;
+      apple.x = getRandomInt(0, canvas.width / grid) * grid;
+      apple.y = getRandomInt(0, canvas.height / grid) * grid;
+    }
+
+    // Collision with self
+    for(let i=index+1;i<snake.cells.length;i++){
+      if(cell.x === snake.cells[i].x && cell.y === snake.cells[i].y){
+        snake.x=160; snake.y=160;
+        snake.cells=[];
+        snake.maxCells=4;
+        snake.dx=grid; snake.dy=0;
+        score=0;
+        document.getElementById('score').innerText = 'Score: ' + score;
+      }
+    }
+  });
+}
+
+// Keyboard controls
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowLeft' && snake.dx === 0){ snake.dx = -grid; snake.dy = 0; }
+  if(e.key === 'ArrowUp' && snake.dy === 0){ snake.dx = 0; snake.dy = -grid; }
+  if(e.key === 'ArrowRight' && snake.dx === 0){ snake.dx = grid; snake.dy = 0; }
+  if(e.key === 'ArrowDown' && snake.dy === 0){ snake.dx = 0; snake.dy = grid; }
+});
+
+// Mobile button controls
+document.querySelectorAll('.button').forEach(button=>{
+  button.addEventListener('click', ()=>{
+    const dir = button.dataset.direction;
+    if(dir === 'left' && snake.dx === 0){ snake.dx = -grid; snake.dy = 0; }
+    if(dir === 'up' && snake.dy === 0){ snake.dx = 0; snake.dy = -grid; }
+    if(dir === 'right' && snake.dx === 0){ snake.dx = grid; snake.dy = 0; }
+    if(dir === 'down' && snake.dy === 0){ snake.dx = 0; snake.dy = grid; }
+  });
+});
+
+// Start game
+requestAnimationFrame(loop);
+</script>
+<footer style="margin-top:30px; text-align:center;">
+  <h6 class="footer" style="color:rgb(91, 91, 91); font-family:Poppins, sans-serif; font-weight:600;  ;">
+    Instagram: 
+    <a href="https://www.instagram.com/bite_of_codes" target="_blank" style="color:#5c5b5b; text-decoration:none; margin-left:5px;">
+      @Bite_of_code
+    </a>
+  </h6>
+</footer>
+
+</body>
+</html>
